@@ -27,7 +27,7 @@ namespace K2
         public HistoryForm(Stats stats)
         {
             this.stats = stats;
-            Text = Loc.T("K2 — History");
+            Text = Loc.T("K2 FPS — History");
             FormBorderStyle = FormBorderStyle.None;
             BackColor = BackC;
             TopMost = true;

@@ -102,7 +102,7 @@ namespace K2
 
             // ---------- окно настроек: общее ----------
             { " / Settings / ", " / Настройки / " },
-            { "K2 — Settings", "K2 — настройки" },
+            { "K2 FPS — Settings", "K2 FPS — настройки" },
             { "OVERLAY", "ОВЕРЛЕЙ" },
             { "METRICS", "ПОКАЗАТЕЛИ" },
             { "☕ Support the author", "☕ Автору на кофе" },
@@ -117,17 +117,17 @@ namespace K2
             { "PREVIEW · DEMO", "ПРЕДПРОСМОТР · ДЕМО" },
             { "Changed ", "Изменено " },
             { "Esc — cancel    Ctrl+S — apply", "Esc — отмена    Ctrl+S — применить" },
-            { "K2 — overlay settings", "K2 — настройки оверлея" },
+            { "K2 FPS — overlay settings", "K2 FPS — настройки оверлея" },
             { "Language", "Язык" },
-            { "Restart K2 to apply the language.", "Перезапустите K2, чтобы применить язык." },
-            { "Restart K2", "Перезагрузить K2" },
-            { "Restart K2 to apply the language?", "Перезапустить K2, чтобы применить язык?" },
+            { "Restart K2 FPS to apply the language.", "Перезапустите K2 FPS, чтобы применить язык." },
+            { "Restart K2 FPS", "Перезагрузить K2 FPS" },
+            { "Restart K2 FPS to apply the language?", "Перезапустить K2 FPS, чтобы применить язык?" },
             { "Restart", "Перезагрузить" },
             { "Later", "Позже" },
-            { "Could not restart K2. Start it manually.", "Не удалось перезапустить K2. Запустите его вручную." },
+            { "Could not restart K2 FPS. Start it manually.", "Не удалось перезапустить K2 FPS. Запустите его вручную." },
             { "Could not open link: ", "Не удалось открыть ссылку: " },
             { "Could not load file: ", "Не удалось загрузить файл: " },
-            { "K2 settings (*.ini)|*.ini", "K2 настройки (*.ini)|*.ini" },
+            { "K2 FPS settings (*.ini)|*.ini", "K2 FPS настройки (*.ini)|*.ini" },
             { "General", "Общие" },
             { "Position", "Расположение" },
             { "Appearance", "Внешний вид" },
@@ -319,17 +319,17 @@ namespace K2
             { "Mark active window: ALWAYS a game", "Пометить активное окно: ВСЕГДА игра" },
             { "Mark active window: NEVER a game", "Пометить активное окно: НИКОГДА не игра" },
             { "Exit", "Выход" },
-            { "K2 — settings: F10 (double-click to show)", "K2 — настройки: F10 (двойной клик — показать)" },
+            { "K2 FPS — settings: F10 (double-click to show)", "K2 FPS — настройки: F10 (двойной клик — показать)" },
             { "Could not detect the game window. Start the game and try again.", "Не удалось определить активное окно игры. Откройте игру и повторите." },
             { "core clocks", "частоты ядер" },
-            { "K2: not all sensors are available", "K2: не все датчики доступны" },
+            { "K2 FPS: not all sensors are available", "K2 FPS: не все датчики доступны" },
             { "Missing: ", "Нет: " },
             { ". Check UAC/admin rights or Memory Integrity (HVCI) in Windows Security.", ". Проверь UAC/права админа или «Целостность памяти» (HVCI) в Windows Security." },
             { "initializing sensors…", "инициализация сенсоров…" },
             { "Drag to move. Click the graph for history. Right-click for menu", "Перетащите, чтобы двигать. Клик по графику — история. ПКМ — меню" },
 
             // ---------- история ----------
-            { "K2 — History", "K2 — история" },
+            { "K2 FPS — History", "K2 FPS — история" },
             { "History for ", "История за " },
             { "CPU load", "загр CPU" },
             { "GPU load", "загр GPU" },
@@ -338,7 +338,7 @@ namespace K2
             // ---------- журнал и диагностика ----------
             { "Time;CPU load %;CPU t°C;CPU GHz;CPU W;GPU load %;GPU t°C;GPU W;GPU fan %;VRAM GB;RAM GB;RAM %", "Время;ЦПУ загр %;ЦПУ t°C;ЦПУ ГГц;ЦПУ Вт;ГПУ загр %;ГПУ t°C;ГПУ Вт;ГПУ вент %;VRAM ГБ;ОЗУ ГБ;ОЗУ %" },
             { "=== computer opened ===", "=== компьютер открыт ===" },
-            { "K2 is already running — its icon is in the notification area.", "K2 уже запущен — его значок находится в области уведомлений." },
+            { "K2 FPS is already running — its icon is in the notification area.", "K2 FPS уже запущен — его значок находится в области уведомлений." },
         };
     }
 }

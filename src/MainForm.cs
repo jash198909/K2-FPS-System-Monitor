@@ -18,13 +18,17 @@ namespace K2
     {
         // Автозапуск через Планировщик задач: K2 требует прав администратора,
         // а обычная запись в HKCU\...\Run такие программы при входе не запускает.
-        const string TaskName = "K2 System Monitor";
+        const string TaskName = "K2 FPS System Monitor";
+        const string LegacyTaskName = "K2 System Monitor";
+        const string RunValue = "K2 FPS System Monitor";
+        const string LegacyRunValue = "K2";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         public static void Set(bool on)
         {
             if (on)
             {
+                DeleteTask(LegacyTaskName);
                 if (!TaskCurrent() && !CreateTask())
                     WriteRunValue();   // запасной вариант, если планировщик недоступен
                 else
@@ -32,7 +36,8 @@ namespace K2
             }
             else
             {
-                DeleteTask();
+                DeleteTask(TaskName);
+                DeleteTask(LegacyTaskName);
                 RemoveRunValue();
             }
         }
@@ -57,20 +62,10 @@ namespace K2
             finally { try { File.Delete(file); } catch { } }
         }
 
-        static void DeleteTask()
+        static void DeleteTask(string name)
         {
             string output;
-            RunSchTasks("/Delete /TN \"" + TaskName + "\" /F", out output);
-        }
-
-        static bool RunValueExists()
-        {
-            try
-            {
-                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey))
-                    return k != null && k.GetValue("K2") != null;
-            }
-            catch { return false; }
+            RunSchTasks("/Delete /TN \"" + name + "\" /F", out output);
         }
 
         static void WriteRunValue()
@@ -80,7 +75,7 @@ namespace K2
                 using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey))
                 {
                     if (k == null) return;
-                    k.SetValue("K2", "\"" + Application.ExecutablePath + "\"");
+                    k.SetValue(RunValue, "\"" + Application.ExecutablePath + "\"");
                 }
             }
             catch (Exception ex) { Log(ex); }
@@ -88,11 +83,14 @@ namespace K2
 
         static void RemoveRunValue()
         {
-            if (!RunValueExists()) return;
             try
             {
                 using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey, true))
-                    if (k != null) k.DeleteValue("K2", false);
+                {
+                    if (k == null) return;
+                    k.DeleteValue(RunValue, false);
+                    k.DeleteValue(LegacyRunValue, false);
+                }
             }
             catch { }
         }
@@ -103,7 +101,7 @@ namespace K2
             string exe = System.Security.SecurityElement.Escape(Application.ExecutablePath);
             return "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
                 "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
-                "  <RegistrationInfo><Description>K2 system monitor overlay</Description></RegistrationInfo>\r\n" +
+                "  <RegistrationInfo><Description>K2 FPS System Monitor overlay</Description></RegistrationInfo>\r\n" +
                 "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + user + "</UserId></LogonTrigger></Triggers>\r\n" +
                 "  <Principals><Principal id=\"Author\"><UserId>" + user + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>\r\n" +
                 "  <Settings>\r\n" +
@@ -224,7 +222,7 @@ namespace K2
 
         public MainForm()
         {
-            Text = "K2";
+            Text = "K2 FPS System Monitor";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             BackColor = BackColor1;
@@ -653,7 +651,7 @@ namespace K2
 
             tray = new NotifyIcon();
             tray.Icon = MakeIcon();
-            tray.Text = Loc.T("K2 — settings: F10 (double-click to show)");
+            tray.Text = Loc.T("K2 FPS — settings: F10 (double-click to show)");
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { hiddenByUser = false; Visible = true; Activate(); };
             tray.Visible = true;
@@ -664,7 +662,7 @@ namespace K2
             St.Set("ui.lang", lang);
             St.Save();
             if (RestartPrompt.Ask(null) && !Program.RestartApp())
-                MessageBox.Show(Loc.T("Could not restart K2. Start it manually."), "K2");
+                MessageBox.Show(Loc.T("Could not restart K2 FPS. Start it manually."), "K2 FPS");
         }
 
         string ForegroundProcess()
@@ -797,7 +795,7 @@ namespace K2
             if (IsShellProcess(proc)) proc = cur.FgProc;
             if (IsShellProcess(proc))
             {
-                MessageBox.Show(Loc.T("Could not detect the game window. Start the game and try again."), "K2");
+                MessageBox.Show(Loc.T("Could not detect the game window. Start the game and try again."), "K2 FPS");
                 return;
             }
             string list = St.GetS(key);
@@ -1025,7 +1023,7 @@ namespace K2
             if (missing.Count == 0) return;
             try
             {
-                tray.ShowBalloonTip(8000, Loc.T("K2: not all sensors are available"),
+                tray.ShowBalloonTip(8000, Loc.T("K2 FPS: not all sensors are available"),
                     Loc.T("Missing: ") + string.Join(", ", missing.ToArray()) +
                     Loc.T(". Check UAC/admin rights or Memory Integrity (HVCI) in Windows Security."),
                     ToolTipIcon.Warning);
@@ -1387,3 +1385,4 @@ namespace K2
         }
     }
 }
+

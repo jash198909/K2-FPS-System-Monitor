@@ -88,7 +88,7 @@ namespace K2
         {
             this.owner = owner;
             this.draft = owner.St.Clone();
-            Text = Loc.T("K2 — Settings");
+            Text = Loc.T("K2 FPS — Settings");
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = WBack;
@@ -181,7 +181,7 @@ namespace K2
                 case "general":
                     SEC("Main settings");
                     CB("Language", "ui.lang", "English,Русский", new string[] { "en", "ru" });
-                    INFO("Restart K2 to apply the language.");
+                    INFO("Restart K2 FPS to apply the language.");
                     T("Enable overlay", "ov.enabled");
                     T("Run at Windows startup", "ov.autostart");
                     T("Check sensors at startup", "ov.checkStart");
@@ -1076,7 +1076,7 @@ namespace K2
             {
                 g.DrawString(Loc.T("Esc — cancel    Ctrl+S — apply"), fSmall, br, 160, bar.Y + 15);
                 // при узком окне правая подпись наезжает на кнопки — не рисуем её
-                if (Width >= 1180) g.DrawString(Loc.T("K2 — overlay settings"), fSmall, br, 440, bar.Y + 15);
+                if (Width >= 1180) g.DrawString(Loc.T("K2 FPS — overlay settings"), fSmall, br, 440, bar.Y + 15);
             }
             rectCancel = new Rectangle(Width - 470, bar.Y + 6, 110, 32);
             rectApply = new Rectangle(Width - 350, bar.Y + 6, 140, 32);
@@ -1360,7 +1360,7 @@ namespace K2
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Loc.T("Could not open link: ") + ex.Message, "K2");
+                MessageBox.Show(Loc.T("Could not open link: ") + ex.Message, "K2 FPS");
             }
         }
 
@@ -1403,7 +1403,7 @@ namespace K2
             if (langChanged)
             {
                 if (RestartPrompt.Ask(this) && !Program.RestartApp())
-                    MessageBox.Show(this, Loc.T("Could not restart K2. Start it manually."), "K2");
+                    MessageBox.Show(this, Loc.T("Could not restart K2 FPS. Start it manually."), "K2 FPS");
             }
         }
 
@@ -1441,7 +1441,7 @@ namespace K2
         {
             using (SaveFileDialog d = new SaveFileDialog())
             {
-                d.Filter = Loc.T("K2 settings (*.ini)|*.ini");
+                d.Filter = Loc.T("K2 FPS settings (*.ini)|*.ini");
                 d.FileName = "k2-settings.ini";
                 if (d.ShowDialog(this) == DialogResult.OK)
                     try { draft.Save2(d.FileName); } catch { }
@@ -1452,11 +1452,11 @@ namespace K2
         {
             using (OpenFileDialog d = new OpenFileDialog())
             {
-                d.Filter = Loc.T("K2 settings (*.ini)|*.ini");
+                d.Filter = Loc.T("K2 FPS settings (*.ini)|*.ini");
                 if (d.ShowDialog(this) == DialogResult.OK)
                 {
                     try { draft = Settings.LoadFile(d.FileName); }
-                    catch (Exception ex) { MessageBox.Show(this, Loc.T("Could not load file: ") + ex.Message, "K2"); return; }
+                    catch (Exception ex) { MessageBox.Show(this, Loc.T("Could not load file: ") + ex.Message, "K2 FPS"); return; }
                     BuildRows();
                     AfterChange();
                 }

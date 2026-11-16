@@ -15,7 +15,7 @@ namespace K2
 
         public RestartPrompt()
         {
-            Text = Loc.T("Restart K2");
+            Text = Loc.T("Restart K2 FPS");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
@@ -29,7 +29,7 @@ namespace K2
             try { Icon = MainForm.AppIcon(); } catch { }
 
             Label text = new Label();
-            text.Text = Loc.T("Restart K2 to apply the language?");
+            text.Text = Loc.T("Restart K2 FPS to apply the language?");
             text.ForeColor = ForeColor;
             text.BackColor = Color.Transparent;
             text.Font = new Font("Segoe UI", 10.5f);

@@ -1,4 +1,4 @@
-# K2
+# K2 FPS System Monitor
 
 A lightweight system-monitoring overlay widget for Windows — GPU, CPU (with
 per-core frequency table and per-thread load graph) and RAM, always on top,
@@ -22,7 +22,7 @@ fully configurable.
 - CPU: load / temperature / frequency / effective frequency / power /
   per-core frequency table / per-logical-core load graph
 - RAM: used / total / percent
-- Session statistics (min/max), history window (click the core graph)
+- Session statistics (min/max), history window (tray → History)
 - Settings window: block order, units, size, scale, opacity, corner radius,
   fonts, global hotkeys, "game only" mode
 - Tray **Move / resize** mode: drag to move, drag edges/corners to resize; the
@@ -103,6 +103,9 @@ Alt+F7 compact mode, Alt+F11 pause/resume measuring.
 
 ### 1.5.1
 
+- Renamed the project to **K2 FPS System Monitor**. The executable (`K2.exe`),
+  settings folder (`%LOCALAPPDATA%\K2`) and autostart path stay compatible; the
+  scheduled task was renamed and the old one is removed automatically.
 - Added an approximate **Power** block: CPU + GPU + other components, and an
   estimate from the wall using PSU efficiency. Values are marked with **≈**.
   Additional power sensors (RAM, chipset, PSU input) are picked up

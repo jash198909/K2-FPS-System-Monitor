@@ -47,8 +47,8 @@ namespace K2
                     {
                         try
                         {
-                            MessageBox.Show(Loc.T("K2 is already running — its icon is in the notification area."),
-                                "K2", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            MessageBox.Show(Loc.T("K2 FPS is already running — its icon is in the notification area."),
+                                "K2 FPS", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
                         catch { }
                         return;
