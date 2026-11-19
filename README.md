@@ -101,6 +101,13 @@ Alt+F7 compact mode, Alt+F11 pause/resume measuring.
 
 ## Changelog
 
+### 1.5.2
+
+- Fixed the tray icon disappearing. When the app starts together with
+  `explorer.exe` at logon, or when Explorer restarts (Windows update, changed
+  taskbar settings), the icon is now added again automatically instead of
+  staying hidden until the next launch.
+
 ### 1.5.1
 
 - Renamed the project to **K2 FPS System Monitor**. The executable (`K2.exe`),

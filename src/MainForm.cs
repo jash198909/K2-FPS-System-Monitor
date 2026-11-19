@@ -156,6 +156,8 @@ namespace K2
         // Фон самой панели оверлея (настраивается в разделе «Настройки цвета»).
         Color OverlayPanelColor { get { return St.GetColor("color.panel", Color.FromArgb(20, 22, 26)); } }
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string win);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint RegisterWindowMessage(string name);
         [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
         [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hWnd, int id);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
@@ -200,6 +202,8 @@ namespace K2
         float S = 1f;
         NotifyIcon tray;
         ContextMenuStrip menu;
+        uint wmTaskbarCreated;           // «панель задач перезапустилась»
+        bool closing;                    // форма закрывается — значок не восстанавливаем
         ToolStripMenuItem miInterval;
         ToolStripMenuItem miEdit;
         bool dragging;
@@ -275,6 +279,7 @@ namespace K2
             base.OnHandleCreated(e);
             ApplyTransparencyKey();
             RegisterHotkeys();
+            try { wmTaskbarCreated = RegisterWindowMessage("TaskbarCreated"); } catch { }
         }
 
         void RegisterHotkeys()
@@ -316,6 +321,14 @@ namespace K2
 
         protected override void WndProc(ref Message m)
         {
+            // explorer перезапустился (обновление, смена настроек, падение) —
+            // оболочка забыла значки, добавляем свой заново.
+            if (wmTaskbarCreated != 0 && m.Msg == (int)wmTaskbarCreated)
+            {
+                RestoreTrayWhenShellReady();
+                base.WndProc(ref m);
+                return;
+            }
             if (m.Msg == WM_HOTKEY)
             {
                 int id = m.WParam.ToInt32();
@@ -649,12 +662,57 @@ namespace K2
             exit.Click += delegate { Close(); };
             menu.Items.Add(exit);
 
-            tray = new NotifyIcon();
-            tray.Icon = MakeIcon();
-            tray.Text = Loc.T("K2 FPS — settings: F10 (double-click to show)");
-            tray.ContextMenuStrip = menu;
-            tray.DoubleClick += delegate { hiddenByUser = false; Visible = true; Activate(); };
-            tray.Visible = true;
+            EnsureTray();
+            if (!ShellTrayReady()) RestoreTrayWhenShellReady();
+        }
+
+        // При автозапуске K2 стартует одновременно с explorer: значок, созданный
+        // раньше панели задач, теряется без ошибки. Ждём панель и добавляем значок.
+        static bool ShellTrayReady()
+        {
+            try { return FindWindow("Shell_TrayWnd", null) != IntPtr.Zero; }
+            catch { return false; }
+        }
+
+        void EnsureTray()
+        {
+            if (closing) return;
+            try
+            {
+                if (tray == null)
+                {
+                    tray = new NotifyIcon();
+                    tray.Icon = MakeIcon();
+                    tray.ContextMenuStrip = menu;
+                    tray.DoubleClick += delegate { hiddenByUser = false; Visible = true; Activate(); };
+                }
+                else
+                {
+                    tray.Visible = false;   // заставляет оболочку добавить значок заново
+                }
+                tray.Text = Loc.T("K2 FPS — settings: F10 (double-click to show)");
+                tray.Visible = true;
+            }
+            catch { }
+        }
+
+        void RestoreTrayWhenShellReady()
+        {
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                int[] delays = new int[] { 300, 700, 1500, 3000, 6000, 12000, 20000 };
+                for (int i = 0; i < delays.Length; i++)
+                {
+                    System.Threading.Thread.Sleep(delays[i]);
+                    if (closing) return;
+                    if (ShellTrayReady())
+                    {
+                        try { BeginInvoke((MethodInvoker)delegate { EnsureTray(); }); } catch { }
+                        return;
+                    }
+                }
+                try { BeginInvoke((MethodInvoker)delegate { EnsureTray(); }); } catch { }
+            });
         }
 
         void SetLanguage(string lang)
@@ -1375,6 +1433,7 @@ namespace K2
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            closing = true;
             timer.Stop();
             fpsEng.Stop();
             SavePos();
