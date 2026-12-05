@@ -183,7 +183,8 @@ namespace K2
         const int GWL_EXSTYLE = -20;
         const int WS_EX_LAYERED = 0x80000;
         const int WS_EX_TRANSPARENT = 0x20;
-        const uint SWP_NOMOVE = 0x2, SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_FRAMECHANGED = 0x20;
+        const uint SWP_NOMOVE = 0x2, SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_FRAMECHANGED = 0x20, SWP_NOACTIVATE = 0x10;
+        static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
         const int ULW_ALPHA = 2;
         const byte AC_SRC_OVER = 0, AC_SRC_ALPHA = 1;
 
@@ -193,6 +194,7 @@ namespace K2
 
         Timer timer;
         bool busy;
+        bool reshowPending;              // идёт серия повторных показов после старта
         Snapshot cur = new Snapshot();
         public Stats StatsNow = new Stats();
         public Settings St;              // применённые настройки
@@ -254,6 +256,17 @@ namespace K2
             BuildTray();
             ContextMenuStrip = menu;
             try { Autostart.Set(St.GetB("ov.autostart")); } catch { }
+
+            // Смена режима экрана и выход из блокировки тоже теряют слой.
+            try
+            {
+                Microsoft.Win32.SystemEvents.DisplaySettingsChanged += delegate { ScheduleOverlayReshow(); };
+                Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object s2, Microsoft.Win32.SessionSwitchEventArgs e2)
+                {
+                    if (e2.Reason == Microsoft.Win32.SessionSwitchReason.SessionUnlock) ScheduleOverlayReshow();
+                };
+            }
+            catch { }
 
             timer = new Timer();
             timer.Interval = Math.Max(250, St.GetI("ov.interval"));
@@ -537,6 +550,52 @@ namespace K2
         void UpdateVisible()
         {
             Visible = St.GetB("ov.enabled") && !hiddenByUser && AllowedByGameMode();
+        }
+
+        // На старте системы (а также после смены режима экрана и разблокировки)
+        // Windows иногда оставляет layered-окно пустым: содержимое отправлено через
+        // UpdateLayeredWindow, но окно так и не показано. Повторный ShowWindow
+        // заставляет оболочку применить слой заново — раньше это делали вручную
+        // через «Показать/скрыть оверлей».
+        void ScheduleOverlayReshow()
+        {
+            if (reshowPending || closing) return;
+            reshowPending = true;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                int[] delays = new int[] { 1200, 3000, 8000 };
+                for (int i = 0; i < delays.Length; i++)
+                {
+                    System.Threading.Thread.Sleep(delays[i]);
+                    if (closing) return;
+                    try { BeginInvoke((MethodInvoker)delegate { ReshowOverlay(); }); }
+                    catch { reshowPending = false; return; }
+                }
+                reshowPending = false;
+            });
+        }
+
+        void ReshowOverlay()
+        {
+            if (closing || !IsHandleCreated) return;
+            if (!St.GetB("ov.enabled") || hiddenByUser || !AllowedByGameMode()) return;
+            try
+            {
+                Visible = false;
+                Visible = true;
+                ApplyTransparencyKey();
+                UpdateRegion();
+                SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                RenderLayered();
+                try
+                {
+                    File.AppendAllText(Monitor.LogPath("startup.txt"),
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " overlay re-shown\r\n");
+                }
+                catch { }
+            }
+            catch { }
         }
 
         bool AllowedByGameMode()
@@ -1394,6 +1453,7 @@ namespace K2
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 1; i < args.Length; i++)
                 if (args[i] == "--settings") { OpenSettings(); break; }
+            ScheduleOverlayReshow();
         }
 
         protected override void OnSizeChanged(EventArgs e)

@@ -101,6 +101,13 @@ Alt+F7 compact mode, Alt+F11 pause/resume measuring.
 
 ## Changelog
 
+### 1.5.3
+
+- Fixed the overlay staying invisible after a PC start. Windows can leave a
+  layered window without its content when the app starts together with the
+  shell; K2 now shows it again automatically a moment after start, after a
+  display-mode change and after unlocking the session.
+
 ### 1.5.2
 
 - Fixed the tray icon disappearing. When the app starts together with
