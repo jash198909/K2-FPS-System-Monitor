@@ -101,6 +101,13 @@ Alt+F7 compact mode, Alt+F11 pause/resume measuring.
 
 ## Changelog
 
+### 1.5.4
+
+- Fixed GPU load stuck at 100%. On AMD cards the ADL "GPU Core" sensor can stay
+  at 100% after a heavy application exits, while the card is already idle. K2
+  now cross-checks it with the Windows D3D engine counters (`D3D 3D`, `D3D Copy`,
+  `D3D Compute` …) and shows the real load when the sensor is clearly stale.
+
 ### 1.5.3
 
 - Fixed the overlay staying invisible after a PC start. Windows can leave a

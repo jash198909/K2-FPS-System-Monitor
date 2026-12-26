@@ -314,8 +314,9 @@ namespace K2
             if (gpu != null)
             {
                 s.GpuName = ShortGpu(gpu.Name);
-                s.GpuLoad = Val(Find(gpu, SensorType.Load, "GPU Core"));
-                if (s.GpuLoad == null) s.GpuLoad = Val(Find(gpu, SensorType.Load, "Core"));
+                double? coreLoad = Val(Find(gpu, SensorType.Load, "GPU Core"));
+                if (coreLoad == null) coreLoad = Val(Find(gpu, SensorType.Load, "Core"));
+                s.GpuLoad = PickGpuLoad(coreLoad, GpuEngineLoad(gpu));
                 ISensor gt = Find(gpu, SensorType.Temperature, "GPU Core");
                 if (gt == null) gt = Find(gpu, SensorType.Temperature, "Hot Spot");
                 if (gt == null) gt = Find(gpu, SensorType.Temperature, "Core");
@@ -486,6 +487,40 @@ namespace K2
         static ISensor Find(IHardware hw, SensorType type, string namePart)
         {
             return FindIn(hw, type, namePart);
+        }
+
+        // Загрузка GPU по движкам D3D из счётчиков Windows (самый нагруженный движок).
+        // Это независимый от ADL источник: на AMD датчик «GPU Core» иногда залипает
+        // на 100% после выхода из тяжёлого приложения, тогда как карта уже простаивает.
+        static double? GpuEngineLoad(IHardware hw)
+        {
+            double? best = null;
+            foreach (ISensor sn in hw.Sensors)
+            {
+                if (sn.SensorType != SensorType.Load || sn.Name == null || !sn.Value.HasValue) continue;
+                if (sn.Name.IndexOf("D3D ", StringComparison.OrdinalIgnoreCase) != 0) continue;
+                if (sn.Name.IndexOf("Timer", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                if (sn.Name.IndexOf("Security", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                double v = sn.Value.Value;
+                if (v < 0) v = 0;
+                if (best == null || v > best) best = v;
+            }
+            foreach (IHardware sub in hw.SubHardware)
+            {
+                double? sv = GpuEngineLoad(sub);
+                if (sv != null && (best == null || sv > best)) best = sv;
+            }
+            return best;
+        }
+
+        static double? PickGpuLoad(double? core, double? engines)
+        {
+            if (core == null) return engines;
+            if (engines == null) return core;
+            // «GPU Core» показывает почти 100%, а движки Windows — простой:
+            // это залипший датчик ADL. Берём реальную загрузку движков.
+            if (core.Value >= 85 && engines.Value + 20 < core.Value) return engines;
+            return core;
         }
 
         static ISensor FirstControlFan(IHardware hw)
